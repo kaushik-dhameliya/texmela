@@ -4,7 +4,7 @@ import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 
 const SITE_NAME = 'TexMela'
 const SITE_TITLE = 'TexMela | Digital Embroidery & Textile Design Marketplace'
-const DEFAULT_DESCRIPTION = 'TexMela is a digital embroidery and textile design marketplace for stitch-ready files, independent creators and instant downloads.'
+const DEFAULT_DESCRIPTION = 'Buy and sell digital embroidery designs for kurtis, sarees, lehengas, jacquard and ethnic wear. Discover machine-ready textile designs on TexMela'
 
 const props = defineProps({
     title: String,
@@ -22,24 +22,44 @@ const absoluteUrl = (value) => {
     if (!value) return ''
     try { return new URL(value, origin || 'http://localhost').toString() } catch { return value }
 }
-const pageTitle = computed(() => props.title ? `${props.title} | ${SITE_NAME}` : SITE_TITLE)
-const pageDescription = computed(() => props.description || DEFAULT_DESCRIPTION)
+const cleanText = (value) => String(value || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+const truncate = (value, length = 160) => {
+    const text = cleanText(value)
+    return text.length > length ? `${text.slice(0, length - 3).trim()}...` : text
+}
+const assetUrl = (value) => {
+    if (!value) return ''
+    if (/^https?:\/\//i.test(value)) return value
+    if (value.startsWith('/')) return absoluteUrl(value)
+    if (value.startsWith('storage/')) return absoluteUrl(`/${value}`)
+    return absoluteUrl(`/storage/${value}`)
+}
+const pageTitle = computed(() => {
+    const title = cleanText(props.title)
+    return title ? (title.toLowerCase().includes(SITE_NAME.toLowerCase()) ? title : `${title} | ${SITE_NAME}`) : SITE_TITLE
+})
+const pageDescription = computed(() => truncate(props.description || DEFAULT_DESCRIPTION))
 const canonicalUrl = computed(() => absoluteUrl(props.canonical || (typeof window !== 'undefined' ? `${window.location.pathname}` : '/')))
-const imageUrl = computed(() => absoluteUrl(props.image || props.design?.cover_image || ''))
+const productImages = computed(() => [props.design?.cover_image, ...(props.design?.gallery_images || [])].map(assetUrl).filter(Boolean).filter((value, index, images) => images.indexOf(value) === index))
+const imageUrl = computed(() => assetUrl(props.image || props.design?.cover_image || '/image/logo.png'))
 const jsonLd = computed(() => {
     const graph = [
         { '@type': 'Organization', name: SITE_NAME, url: origin || undefined },
         { '@type': 'WebSite', name: SITE_NAME, url: origin || undefined, potentialAction: { '@type': 'SearchAction', target: `${origin}/designs?q={search_term_string}`, 'query-input': 'required name=search_term_string' } },
+        { '@type': 'WebPage', name: pageTitle.value, description: pageDescription.value, url: canonicalUrl.value, isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: origin || undefined } },
     ]
     if (props.design) {
         graph.push({
             '@type': 'Product',
+            '@id': `${canonicalUrl.value}#product`,
             name: props.design.title,
-            description: props.design.description || pageDescription.value,
-            image: imageUrl.value ? [imageUrl.value] : undefined,
+            description: truncate(props.design.description || pageDescription.value),
+            image: productImages.value.length ? productImages.value : [imageUrl.value],
+            url: canonicalUrl.value,
+            sku: props.design.design_code || undefined,
             category: props.design.category?.name || 'Digital embroidery design',
             brand: { '@type': 'Brand', name: SITE_NAME },
-            offers: { '@type': 'Offer', priceCurrency: 'INR', price: String(props.design.price), availability: 'https://schema.org/InStock', url: canonicalUrl.value },
+            offers: { '@type': 'Offer', priceCurrency: 'INR', price: String(props.design.price), availability: 'https://schema.org/InStock', url: canonicalUrl.value, seller: props.design.vendor?.vendor_profile?.store_name ? { '@type': 'Organization', name: props.design.vendor.vendor_profile.store_name } : undefined },
         })
     }
     if (props.schema) graph.push(props.schema)
@@ -78,20 +98,25 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+
     <Head>
         <title>{{ pageTitle }}</title>
         <meta name="description" :content="pageDescription" />
+        <meta name="author" :content="SITE_NAME" />
         <meta name="robots" :content="noindex ? 'noindex, nofollow' : 'index, follow'" />
         <link rel="canonical" :href="canonicalUrl" />
         <meta property="og:site_name" :content="SITE_NAME" />
+        <meta property="og:locale" content="en_IN" />
         <meta property="og:type" :content="type" />
         <meta property="og:title" :content="pageTitle" />
         <meta property="og:description" :content="pageDescription" />
         <meta v-if="imageUrl" property="og:image" :content="imageUrl" />
         <meta property="og:url" :content="canonicalUrl" />
+        <meta v-if="imageUrl" property="og:image:alt" :content="pageTitle" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" :content="pageTitle" />
         <meta name="twitter:description" :content="pageDescription" />
         <meta v-if="imageUrl" name="twitter:image" :content="imageUrl" />
+        <meta v-if="imageUrl" name="twitter:image:alt" :content="pageTitle" />
     </Head>
 </template>

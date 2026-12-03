@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
+import SeoHead from './SeoHead.vue'
 import {
     FilePenLine,
     LayoutDashboard,
@@ -33,15 +34,19 @@ const menus = computed(() => props.role === 'vendor'
         { key: 'purchases', label: 'My purchases', href: '/purchases', icon: Package },
         { key: 'security', label: 'Security', href: '/account/password', icon: LockKeyhole },
     ])
+const seoTitle = computed(() => {
+    const currentMenu = menus.value.find((item) => item.key === props.current)
+    return `${props.role === 'vendor' ? 'Vendor' : 'Buyer'} ${currentMenu?.label || 'dashboard'}`
+})
 
 const logout = () => router.post('/logout')
 </script>
 
 <template>
     <aside class="dashboard-side">
+        <SeoHead :title="seoTitle" noindex />
         <Link href="/" class="brand dashboard-brand">
-            <span class="brand-mark">st</span>
-            <span class="dashboard-brand-text">Stich<span class="brand-accent">Head</span></span>
+            <img :src="'/image/logo.png'" alt="TexMela" class="stichhead-logo-image dashboard-logo-image" />
         </Link>
 
         <div class="side-label">{{ role === 'vendor' ? 'YOUR STUDIO' : 'YOUR ACCOUNT' }}</div>

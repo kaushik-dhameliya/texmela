@@ -21,7 +21,7 @@ const submit = () => form.post('/register', { preserveScroll: true })
         <SeoHead title="Create your account" noindex />
         <div class="auth-page">
             <div class="auth-card">
-                <Link href="/" class="brand"><span class="brand-mark">st</span><span>Stich<span class="brand-accent">Head</span></span></Link>
+                <Link href="/" class="brand auth-brand"><img :src="'/image/logo.png'" alt="TexMela" class="stichhead-logo-image auth-brand-logo" /></Link>
                 <div class="eyebrow">JOIN THE COMMUNITY</div>
                 <h1>Start creating.</h1>
                 <p class="muted">Buy beautiful files or grow your design studio.</p>

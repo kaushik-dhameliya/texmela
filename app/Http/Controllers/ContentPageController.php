@@ -58,7 +58,7 @@ class ContentPageController
                     ],
                     [
                         'title' => 'Copyright and reporting',
-                        'body' => 'Only upload work you own or are authorised to sell. If you believe a listing infringes your rights, email support@stichhead.com with the listing URL, order details and evidence so our team can review it.',
+                        'body' => 'Only upload work you own or are authorised to sell. If you believe a listing infringes your rights, email support@texmela.com with the listing URL, order details and evidence so our team can review it.',
                     ],
                     [
                         'title' => 'Downloads and backups',
@@ -66,7 +66,7 @@ class ContentPageController
                     ],
                     [
                         'title' => 'Questions',
-                        'body' => 'support@stichhead.com',
+                        'body' => 'support@texmela.com',
                     ],
                 ],
             ],            'refund-policy' => [
@@ -86,13 +86,13 @@ class ContentPageController
                 'sections' => [
                     ['title' => 'Buyer support', 'body' => 'For payment or download help, include your order number and the email used at checkout.'],
                     ['title' => 'Vendor support', 'body' => 'For KYC, design review or withdrawal questions, include your store name and the relevant submission or request status.'],
-                    ['title' => 'Email', 'body' => 'support@stichhead.com'],
+                    ['title' => 'Email', 'body' => 'support@texmela.com'],
                 ],
             ],
         ];
 
         abort_unless(isset($pages[$page]), 404);
 
-        return Inertia::render('InfoPage', ['page' => $pages[$page]]);
+        return Inertia::render('InfoPage', ['page' => [...$pages[$page], 'slug' => $page]]);
     }
 }

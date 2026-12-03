@@ -25,7 +25,11 @@ const exploreTypes = ['Bit & Butti', 'Lace & Border', 'Neck designs', 'Allover &
 
 <template>
     <PublicLayout>
-        <SeoHead />
+        <SeoHead
+            title="Digital Embroidery & Textile Designs"
+            description="Discover stitch-ready digital embroidery and textile designs from independent creators on TexMela. Shop machine-ready files with instant downloads."
+            canonical="/"
+        />
         <main class="stichhead-home">
             <section class="stichhead-hero-area"><div class="stichhead-container"><div class="stichhead-hero-grid"><section class="stichhead-hero"><div class="stichhead-hero-copy"><div class="stichhead-eyebrow">The creative design marketplace</div><h1>Every stitch<br />starts with a <span>great design.</span></h1><p>Explore unique, stitch-ready embroidery and textile designs from talented creators. Find your perfect pattern in seconds.</p><div class="stichhead-hero-buttons"><Link href="/designs" class="stichhead-primary">Explore designs <ArrowRight :size="16" /></Link><Link href="/register?role=vendor" class="stichhead-secondary">Become a seller</Link></div></div><div class="stichhead-hero-art"><div class="stichhead-fabric-board"><img v-if="displayProducts[0]?.image" :src="displayProducts[0].image" alt="Featured embroidery design" /><Sparkles v-else :size="80" /></div></div></section><div class="stichhead-promos"><article><div><small>Stitch-ready files</small><h3>Beautiful butti<br />& border designs</h3><p>Delicate details, endless possibilities.</p><Link href="/designs">Shop collection <ArrowRight :size="13" /></Link></div><span class="stichhead-promo-art rose"></span></article><article><div><small>Made for creators</small><h3>Share your art.<br />Grow your business.</h3><p>Turn your digital designs into income.</p><Link href="/register?role=vendor">Start selling <ArrowRight :size="13" /></Link></div><span class="stichhead-promo-art teal"></span></article></div></div><div class="stichhead-trust"><div><Download :size="24" /><span><b>Instant downloads</b><small>Access your files anytime</small></span></div><div><ShieldCheck :size="24" /><span><b>Creator-listed designs</b><small>Explore independent artwork</small></span></div><div><Wallet :size="24" /><span><b>Multiple file formats</b><small>DST, EMB, PES and more</small></span></div><div><Sparkles :size="24" /><span><b>Made for professionals</b><small>Browse by machine & style</small></span></div></div></div></section>
 

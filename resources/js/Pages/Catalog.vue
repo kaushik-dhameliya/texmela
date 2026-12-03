@@ -17,6 +17,23 @@ const openGroups = ref({ category: true, area: true, needle: false, format: fals
 
 const hasFilters = computed(() => search.value || selectedCategory.value || selectedNeedle.value || selectedArea.value || selectedFormat.value)
 const categoryOptions = computed(() => (props.categories || []).flatMap((category) => [{ ...category, label: category.name }, ...(category.children || []).map((child) => ({ ...child, label: `${category.name} / ${child.name}` }))]))
+const selectedCategoryLabel = computed(() => categoryOptions.value.find((category) => category.slug === selectedCategory.value)?.label || '')
+const catalogTitle = computed(() => selectedCategoryLabel.value ? `${selectedCategoryLabel.value} Embroidery Designs` : 'Embroidery & Textile Designs')
+const catalogDescription = computed(() => {
+    if (selectedCategoryLabel.value) {
+        return `Browse ${selectedCategoryLabel.value} embroidery and textile designs with machine-ready files and instant downloads on TexMela.`
+    }
+
+    if (search.value) {
+        return `Explore embroidery and textile design results for “${search.value}” on TexMela.`
+    }
+
+    return 'Shop stitch-ready digital embroidery and textile designs by independent creators on TexMela.'
+})
+const catalogCanonical = computed(() => selectedCategory.value && !search.value && !selectedNeedle.value && !selectedArea.value && !selectedFormat.value
+    ? `/designs?category=${encodeURIComponent(selectedCategory.value)}`
+    : '/designs')
+const catalogNoindex = computed(() => Boolean(search.value || selectedNeedle.value || selectedArea.value || selectedFormat.value))
 const apply = () => router.get('/designs', {
     q: search.value || undefined,
     category: selectedCategory.value || undefined,
@@ -49,7 +66,7 @@ const selected = (key, value) => {
 
 <template>
     <PublicLayout>
-        <SeoHead title="Embroidery & Textile Designs" description="Shop stitch-ready digital embroidery and textile designs by independent creators on TexMela." canonical="/designs" />
+        <SeoHead :title="catalogTitle" :description="catalogDescription" :canonical="catalogCanonical" :noindex="catalogNoindex" />
         <main class="shell catalog-page">
             <div class="eyebrow">THE MARKETPLACE</div>
             <h1>Find files worth <em>making.</em></h1>

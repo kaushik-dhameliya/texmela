@@ -13,7 +13,7 @@ const submit = () => form.post('/login', { preserveScroll: true })
         <SeoHead title="Sign in" noindex />
         <div class="auth-page">
             <div class="auth-card">
-                <Link href="/" class="brand"><span class="brand-mark">st</span><span>Stich<span class="brand-accent">Head</span></span></Link>
+                <Link href="/" class="brand auth-brand"><img :src="'/image/logo.png'" alt="TexMela" class="stichhead-logo-image auth-brand-logo" /></Link>
                 <div class="eyebrow">WELCOME BACK</div>
                 <h1>Sign in to your studio.</h1>
                 <p class="muted">Access your designs, orders and earnings.</p>

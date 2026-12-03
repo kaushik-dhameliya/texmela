@@ -15,6 +15,7 @@ use App\Http\Controllers\PurchaseHistoryController;
 use App\Http\Controllers\RazorpayVerifyController;
 use App\Http\Controllers\RazorpayWebhookController;
 use App\Http\Controllers\ShoppingController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\VendorDesignController;
 use App\Http\Controllers\VendorProfileController;
 use App\Http\Controllers\WithdrawalController;
@@ -30,6 +31,7 @@ Route::get('/vendors/{vendorProfile:slug}', [CatalogController::class, 'vendor']
 Route::post('/razorpay/webhook', RazorpayWebhookController::class)->name('razorpay.webhook');
 Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
 Route::get('/faq', FaqController::class)->name('faq.index');
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::middleware('auth')->group(function () {
     Route::get('/admin/kyc-documents/{document}/preview', [AdminKycDocumentController::class, 'preview'])->name('admin.kyc.preview');
     Route::get('/admin/kyc-documents/{document}/download', [AdminKycDocumentController::class, 'download'])->name('admin.kyc.download');

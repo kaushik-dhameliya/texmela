@@ -13,7 +13,7 @@ const submit = () => form.post('/forgot-password', { preserveScroll: true })
     <PublicLayout>
         <SeoHead title="Forgot password" noindex />
         <div class="auth-page"><div class="auth-card">
-            <Link href="/" class="brand"><span class="brand-mark">st</span><span>Stich<span class="brand-accent">Head</span></span></Link>
+            <Link href="/" class="brand auth-brand"><img :src="'/image/logo.png'" alt="TexMela" class="stichhead-logo-image auth-brand-logo" /></Link>
             <div class="eyebrow"><Mail :size="15" /> ACCOUNT RECOVERY</div>
             <h1>Reset your password.</h1>
             <p class="muted">Enter your account email and we will send a secure password reset link.</p>

@@ -1,2 +1,22 @@
 User-agent: *
-Disallow:
+
+# Public marketplace pages should remain discoverable.
+Allow: /
+
+# Keep private dashboards, admin tools, account actions and digital files out of search indexes.
+Disallow: /admin/
+Disallow: /account/
+Disallow: /dashboard
+Disallow: /vendor/
+Disallow: /cart
+Disallow: /checkout/
+Disallow: /downloads/
+Disallow: /purchases
+Disallow: /wishlist
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /razorpay/
+
+Sitemap: /sitemap.xml

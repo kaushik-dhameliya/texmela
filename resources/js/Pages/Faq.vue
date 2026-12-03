@@ -1,11 +1,11 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import { ChevronDown, CircleHelp, Mail } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import PublicLayout from '../Components/PublicLayout.vue';
 import SeoHead from '../Components/SeoHead.vue';
 
-defineProps({
+const props = defineProps({
     faqs: {
         type: Array,
         default: () => [],
@@ -13,6 +13,14 @@ defineProps({
 });
 
 const openFaq = ref(0);
+const faqSchema = computed(() => ({
+    '@type': 'FAQPage',
+    mainEntity: props.faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+    })),
+}));
 
 const toggleFaq = (index) => {
     openFaq.value = openFaq.value === index ? null : index;
@@ -21,7 +29,7 @@ const toggleFaq = (index) => {
 
 <template>
     <PublicLayout>
-        <SeoHead title="FAQs | TexMela" description="Find answers about TexMela digital embroidery designs, downloads, payments, selling and vendor support." />
+        <SeoHead title="Frequently Asked Questions" description="Find answers about TexMela digital embroidery designs, downloads, payments, selling and vendor support." canonical="/faq" :schema="faqSchema" />
 
         <main class="shell faq-page">
             <div class="eyebrow"><CircleHelp :size="15" /> TEXMELA SUPPORT</div>

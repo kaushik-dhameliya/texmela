@@ -13,7 +13,7 @@ const submit = () => form.post('/reset-password', { preserveScroll: true })
     <PublicLayout>
         <SeoHead title="Reset password" noindex />
         <div class="auth-page"><div class="auth-card">
-            <Link href="/" class="brand"><span class="brand-mark">st</span><span>Stich<span class="brand-accent">Head</span></span></Link>
+            <Link href="/" class="brand auth-brand"><img :src="'/image/logo.png'" alt="TexMela" class="stichhead-logo-image auth-brand-logo" /></Link>
             <div class="eyebrow"><KeyRound :size="15" /> SECURE RESET</div>
             <h1>Choose a new password.</h1>
             <p class="muted">Use at least eight characters and keep your new password private.</p>

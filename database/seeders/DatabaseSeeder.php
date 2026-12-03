@@ -145,7 +145,7 @@ class DatabaseSeeder extends Seeder
             ['question' => 'How long does design or KYC review take?', 'answer' => 'Every submission is reviewed by the TexMela admin team. You can see the current status in your dashboard, and approved or rejected submissions will show the relevant review update.'],
             ['question' => 'How do vendor earnings work?', 'answer' => 'After a payment is captured, the configured marketplace commission is credited to the admin account and the remaining vendor amount is credited to the vendor wallet.'],
             ['question' => 'How can a vendor request a withdrawal?', 'answer' => 'Once your KYC and bank details are approved, open Withdrawals from the vendor dashboard and submit a request from your available wallet balance.'],
-            ['question' => 'How can I contact support?', 'answer' => 'Use the contact form on the Contact page or email support@stichhead.com. Include your order number or submission details when relevant so the team can help faster.'],
+            ['question' => 'How can I contact support?', 'answer' => 'Use the contact form on the Contact page or email support@texmela.com. Include your order number or submission details when relevant so the team can help faster.'],
         ];
 
         foreach ($faqs as $index => $faq) {

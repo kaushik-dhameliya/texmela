@@ -1,12 +1,35 @@
 <script setup>
 import { Link, router } from '@inertiajs/vue3'
 import { ArrowUpRight, Download, Heart, LoaderCircle, ShieldCheck, ShoppingBag, ShoppingCart } from 'lucide-vue-next'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import PublicLayout from '../Components/PublicLayout.vue'
 import SeoHead from '../Components/SeoHead.vue'
 import DesignGallery from '../Components/DesignGallery.vue'
 
 const props = defineProps({ design: Object, isAuthenticated: Boolean })
+const mediaUrl = (path) => path?.startsWith('http') ? path : path ? `/storage/${path}` : ''
+const formats = computed(() => [...new Set([...(props.design?.supported_formats || []), ...(props.design?.files || []).map((file) => file.format)].filter(Boolean))])
+const seoTitle = computed(() => `${props.design?.title || 'Embroidery design'}${props.design?.category?.name ? ` – ${props.design.category.name}` : ''}`)
+const seoDescription = computed(() => {
+    const details = [
+        props.design?.description,
+        props.design?.area ? `Area ${props.design.area}.` : '',
+        props.design?.needle_count ? `${props.design.needle_count} needle/colour.` : '',
+        formats.value.length ? `Formats: ${formats.value.join(', ')}.` : '',
+        'Instant digital download from TexMela.',
+    ].filter(Boolean).join(' ')
+
+    return details
+})
+const seoImage = computed(() => mediaUrl(props.design?.cover_image))
+const breadcrumbSchema = computed(() => ({
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: '/' },
+        { '@type': 'ListItem', position: 2, name: 'Designs', item: '/designs' },
+        { '@type': 'ListItem', position: 3, name: props.design?.title || 'Design' },
+    ],
+}))
 const processing = ref(false)
 const paymentConfirming = ref(false)
 const cartProcessing = ref(false)
@@ -137,7 +160,7 @@ const toggleWishlist = () => {
 
 <template>
     <PublicLayout>
-        <SeoHead :title="design.title" :description="design.description" :canonical="`/designs/${design.slug}`" type="product" :design="design" />
+        <SeoHead :title="seoTitle" :description="seoDescription" :canonical="`/designs/${design.slug}`" :image="seoImage" type="product" :design="design" :schema="breadcrumbSchema" />
         <div v-if="paymentConfirming" class="payment-wait-overlay" role="alert" aria-live="polite"><div class="payment-wait-card"><LoaderCircle class="spin" :size="30" /><strong>Please wait</strong><span>Confirming your payment and preparing your download…</span></div></div>
         <main class="shell detail-page">
             <div class="detail-visual">
