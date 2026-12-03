@@ -13,10 +13,10 @@ return new class extends Migration
             $table->foreignId('design_id')->constrained()->cascadeOnDelete();
             $table->string('format', 20);
             $table->string('file_path');
+            $table->boolean('is_active')->default(true);
             $table->unsignedBigInteger('file_size')->nullable();
             $table->string('checksum')->nullable();
             $table->timestamps();
-            $table->boolean('is_active')->default(true)->after('file_path');
             $table->index(['design_id', 'format', 'is_active']);
         });
     }
