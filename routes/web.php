@@ -1,0 +1,78 @@
+<?php
+
+use App\Http\Controllers\AdminDesignFileController;
+use App\Http\Controllers\AdminKycDocumentController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\ContentPageController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DemoPaymentController;
+use App\Http\Controllers\DownloadController;
+use App\Http\Controllers\FaqController;
+use App\Http\Controllers\PurchaseHistoryController;
+use App\Http\Controllers\RazorpayVerifyController;
+use App\Http\Controllers\RazorpayWebhookController;
+use App\Http\Controllers\ShoppingController;
+use App\Http\Controllers\VendorDesignController;
+use App\Http\Controllers\VendorProfileController;
+use App\Http\Controllers\WithdrawalController;
+use App\Models\Category;
+use App\Models\Design;
+use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
+
+Route::get('/', fn () => Inertia::render('Home', ['featured' => Design::with('vendor.vendorProfile')->where('status', 'approved')->whereHas('files')->whereHas('category', fn ($category) => $category->where('is_active', true))->whereHas('vendor.vendorProfile', fn ($profile) => $profile->where('status', 'approved'))->latest()->limit(12)->get(), 'categories' => Category::whereNull('parent_id')->where('is_active', true)->with(['children' => fn ($child) => $child->where('is_active', true)->withCount('designs')])->withCount('designs')->orderBy('sort_order')->get()]));
+Route::get('/designs', [CatalogController::class, 'index'])->name('designs.index');
+Route::get('/designs/{design:slug}', [CatalogController::class, 'show'])->name('designs.show');
+Route::get('/vendors/{vendorProfile:slug}', [CatalogController::class, 'vendor'])->name('vendors.show');
+Route::post('/razorpay/webhook', RazorpayWebhookController::class)->name('razorpay.webhook');
+Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
+Route::get('/faq', FaqController::class)->name('faq.index');
+Route::middleware('auth')->group(function () {
+    Route::get('/admin/kyc-documents/{document}/preview', [AdminKycDocumentController::class, 'preview'])->name('admin.kyc.preview');
+    Route::get('/admin/kyc-documents/{document}/download', [AdminKycDocumentController::class, 'download'])->name('admin.kyc.download');
+    Route::get('/admin/design-files/{file}/download', [AdminDesignFileController::class, 'download'])->name('admin.design-files.download');
+    Route::post('/checkout/{order}/demo-capture', DemoPaymentController::class)->name('checkout.demo-capture');
+    Route::post('/checkout/{order}/cancel', [CheckoutController::class, 'cancel'])->name('checkout.cancel');
+    Route::post('/razorpay/verify', RazorpayVerifyController::class)->name('razorpay.verify');
+});
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
+    Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email');
+    Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
+});
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::post('/account/become-seller', [AuthController::class, 'becomeSeller'])->name('account.become-seller');
+    Route::get('/account/password', [AuthController::class, 'showChangePassword'])->name('password.change');
+    Route::post('/account/password', [AuthController::class, 'changePassword'])->name('password.change.update');
+    Route::get('/downloads/{file}', DownloadController::class)->name('downloads.show');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/purchases', PurchaseHistoryController::class)->name('purchases.index');
+    Route::post('/designs/{design:slug}/checkout', [CheckoutController::class, 'create'])->name('checkout.create');
+    Route::get('/cart', [ShoppingController::class, 'cart'])->name('cart.index');
+    Route::post('/cart/items/{design:slug}', [ShoppingController::class, 'addToCart'])->name('cart.add');
+    Route::delete('/cart/items/{design:slug}', [ShoppingController::class, 'removeFromCart'])->name('cart.remove');
+    Route::post('/cart/checkout', [CheckoutController::class, 'createFromCart'])->name('cart.checkout');
+    Route::get('/wishlist', [ShoppingController::class, 'wishlist'])->name('wishlist.index');
+    Route::post('/wishlist/{design:slug}', [ShoppingController::class, 'toggleWishlist'])->name('wishlist.toggle');
+    Route::get('/vendor/profile/edit', [VendorProfileController::class, 'edit'])->middleware('role:vendor');
+    Route::post('/vendor/profile/unlock-request', [VendorProfileController::class, 'requestUnlock'])->middleware('role:vendor');
+    Route::post('/vendor/profile', [VendorProfileController::class, 'update'])->middleware('role:vendor');
+    Route::get('/vendor/designs', [VendorDesignController::class, 'index'])->middleware('role:vendor');
+    Route::get('/vendor/designs/create', [VendorDesignController::class, 'create'])->middleware('role:vendor');
+    Route::get('/vendor/designs/{design:slug}/edit', [VendorDesignController::class, 'edit'])->middleware('role:vendor');
+    Route::post('/vendor/designs', [VendorDesignController::class, 'store'])->middleware('role:vendor');
+    Route::post('/vendor/designs/{design:slug}', [VendorDesignController::class, 'update'])->middleware('role:vendor');
+    Route::get('/vendor/withdrawals', [WithdrawalController::class, 'index'])->middleware('role:vendor');
+    Route::get('/vendor/withdrawals/create', [WithdrawalController::class, 'create'])->middleware('role:vendor');
+    Route::post('/vendor/withdrawals', [WithdrawalController::class, 'store'])->middleware('role:vendor');
+});
+Route::get('/{page}', ContentPageController::class)->whereIn('page', ['terms', 'privacy', 'licensing', 'refund-policy', 'contact'])->name('content.page');
