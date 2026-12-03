@@ -28,6 +28,10 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->brandName('TexMela')
+            ->brandLogo(asset('image/logo.png'))
+            ->brandLogoHeight('2.25rem')
+            ->favicon(asset('image/favicon.png'))
             ->databaseNotifications()
             ->colors([
                 'primary' => Color::Amber,

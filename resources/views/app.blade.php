@@ -4,6 +4,8 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" href="{{ asset('image/favicon.png') }}" />
+    <link rel="apple-touch-icon" href="{{ asset('image/favicon.png') }}" />
     <meta name="application-name" content="TexMela" />
     <meta name="theme-color" content="#0e7067" />
     <meta name="description"

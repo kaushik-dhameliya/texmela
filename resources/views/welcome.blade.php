@@ -3,6 +3,8 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="icon" type="image/png" href="{{ asset('image/favicon.png') }}">
+        <link rel="apple-touch-icon" href="{{ asset('image/favicon.png') }}">
 
         <title>TexMela | Digital Embroidery &amp; Textile Design Marketplace</title>
 
