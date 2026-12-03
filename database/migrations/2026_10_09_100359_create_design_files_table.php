@@ -16,7 +16,8 @@ return new class extends Migration
             $table->unsignedBigInteger('file_size')->nullable();
             $table->string('checksum')->nullable();
             $table->timestamps();
-            $table->unique(['design_id', 'format']);
+            $table->boolean('is_active')->default(true)->after('file_path');
+            $table->index(['design_id', 'format', 'is_active']);
         });
     }
 
