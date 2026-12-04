@@ -38,10 +38,15 @@ class CatalogController
             });
         }
 
+        $selectedCategory = null;
+
         if (! empty($filters['category'])) {
-            $category = Category::with('children')->where('is_active', true)->where('slug', $filters['category'])->first();
-            $categoryIds = $category
-                ? collect([$category->id])->merge($category->children->where('is_active', true)->pluck('id'))
+            $selectedCategory = Category::with('children')
+                ->where('is_active', true)
+                ->where('slug', $filters['category'])
+                ->first();
+            $categoryIds = $selectedCategory
+                ? collect([$selectedCategory->id])->merge($selectedCategory->children->where('is_active', true)->pluck('id'))
                 : collect([-1]);
             $query->whereIn('category_id', $categoryIds);
         }
@@ -56,7 +61,7 @@ class CatalogController
             $query->whereJsonContains('supported_formats', $filters['format']);
         }
 
-        return Inertia::render('Catalog', [
+        $response = Inertia::render('Catalog', [
             'designs' => $query->latest()->paginate(12)->withQueryString(),
             'categories' => Category::whereNull('parent_id')
                 ->where('is_active', true)
@@ -75,6 +80,19 @@ class CatalogController
             'formats' => self::FORMATS,
             'filters' => $filters,
         ]);
+
+        if ($selectedCategory) {
+            $isCategoryLandingPage = count(array_filter($filters, fn ($value): bool => filled($value))) === 1;
+
+            return $response->withViewData('seo', [
+                'title' => $selectedCategory->name.' Embroidery Designs',
+                'description' => 'Browse '.$selectedCategory->name.' embroidery and textile designs with machine-ready files and instant downloads on TexMela.',
+                'canonical' => route('designs.index', ['category' => $selectedCategory->slug]),
+                'robots' => $isCategoryLandingPage ? 'index, follow' : 'noindex, nofollow',
+            ]);
+        }
+
+        return $response;
     }
 
     public function show(Request $request, Design $design)

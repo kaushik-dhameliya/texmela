@@ -3,15 +3,18 @@
 
 <head>
     @php
+        $seoData = $seo ?? [];
         $routeDesign = request()->route('design');
         $seoDesign = $routeDesign instanceof \App\Models\Design ? $routeDesign : null;
         $seoSiteTitle = 'TexMela | Digital Embroidery & Textile Design Marketplace';
-        $seoTitle = $seoSiteTitle;
-        $seoDescription = 'Buy and sell digital embroidery designs for kurtis, sarees, lehengas, jacquard and ethnic wear. Discover machine-ready textile designs on TexMela.';
-        $seoType = 'website';
-        $seoImage = asset('image/logo.png');
+        $seoTitle = $seoData['title'] ?? $seoSiteTitle;
+        $seoDescription = $seoData['description'] ?? 'Buy and sell digital embroidery designs for kurtis, sarees, lehengas, jacquard and ethnic wear. Discover machine-ready textile designs on TexMela.';
+        $seoCanonical = $seoData['canonical'] ?? url()->current();
+        $seoRobots = $seoData['robots'] ?? 'index, follow';
+        $seoType = $seoData['type'] ?? 'website';
+        $seoImage = $seoData['image'] ?? asset('image/logo.png');
 
-        if ($seoDesign) {
+        if ($seoDesign && ! array_key_exists('title', $seoData)) {
             $seoCategory = $seoDesign->category?->name ?: 'Digital embroidery design';
             $seoTitle = $seoDesign->title.' – '.$seoCategory.' | TexMela';
             $seoDescription = trim((string) preg_replace('/\s+/', ' ', strip_tags((string) ($seoDesign->description ?: ''))));
@@ -36,13 +39,13 @@
     <meta name="application-name" content="TexMela" />
     <meta name="theme-color" content="#0e7067" />
     <meta name="description" content="{{ $seoDescription }}" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="{{ $seoRobots }}" />
     <meta property="og:site_name" content="TexMela" />
     <meta property="og:type" content="{{ $seoType }}" />
     <meta property="og:title" content="{{ $seoTitle }}" />
     <meta property="og:description"
         content="{{ $seoDescription }}" />
-    <meta property="og:url" content="{{ url()->current() }}" />
+    <meta property="og:url" content="{{ $seoCanonical }}" />
     <meta property="og:image" content="{{ $seoImage }}" />
     <meta property="og:image:alt" content="{{ $seoTitle }}" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -51,7 +54,7 @@
         content="{{ $seoDescription }}" />
     <meta name="twitter:image" content="{{ $seoImage }}" />
     <meta name="twitter:image:alt" content="{{ $seoTitle }}" />
-    <link rel="canonical" href="{{ url()->current() }}" />
+    <link rel="canonical" href="{{ $seoCanonical }}" />
     <title>{{ $seoTitle }}</title>
     <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K8KHMWXV"></script>
     <script>
