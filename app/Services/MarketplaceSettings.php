@@ -26,6 +26,13 @@ class MarketplaceSettings
         return ['type' => $setting?->type ?? 'percentage', 'rate' => (float) ($setting?->rate ?? config('marketplace.commission_rate', 10))];
     }
 
+    public function minimumWithdrawalBalance(): float
+    {
+        $value = $this->get('minimum_withdrawal_balance', config('marketplace.minimum_withdrawal_balance', 100));
+
+        return is_numeric($value) ? max(0, (float) $value) : (float) config('marketplace.minimum_withdrawal_balance', 100);
+    }
+
     public function commissionAccount(): ?User
     {
         $configuredId = $this->get('commission_account_user_id');
@@ -36,7 +43,7 @@ class MarketplaceSettings
             }
         }
 
-return User::role('admin')->orderBy('id')->first();
+        return User::role('admin')->orderBy('id')->first();
     }
 
     public function razorpay(): array

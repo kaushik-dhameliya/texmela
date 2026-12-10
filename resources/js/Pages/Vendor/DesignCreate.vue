@@ -8,7 +8,6 @@ const editing = !!props.design
 
 const form = useForm({
     title: props.design?.title || '',
-    design_code: props.design?.design_code || '',
     category_id: props.design?.category_id || '',
     area: props.design?.area || '',
     needle_count: props.design?.needle_count || '',
@@ -57,10 +56,7 @@ const submit = () => form.post(editing ? '/vendor/designs/' + props.design.slug 
 
             <form class="upload-form design-upload-form" @submit.prevent="submit">
                 <div class="form-section-heading"><span>01</span><div><h3>Design information</h3><p>Tell buyers exactly what they are getting.</p></div></div>
-                <div class="form-grid">
-                    <label>Design name<input v-model="form.title" placeholder="e.g. Saffron Garden Set" /><small v-if="form.errors.title" class="form-error">{{ form.errors.title }}</small></label>
-                    <label>Design code<input v-model="form.design_code" placeholder="e.g. ST-EMB-001" /><small v-if="form.errors.design_code" class="form-error">{{ form.errors.design_code }}</small></label>
-                </div>
+                <label>Design name<input v-model="form.title" placeholder="e.g. Saffron Garden Set" /><small v-if="form.errors.title" class="form-error">{{ form.errors.title }}</small></label>
                 <div class="form-grid">
                     <label>Design type / category<select v-model="form.category_id"><option value="">Choose a category</option><option v-for="category in categories" :key="category.id" :value="category.id">{{ category.name }}</option></select><small v-if="form.errors.category_id" class="form-error">{{ form.errors.category_id }}</small></label>
                     <label>Area / hoop size<select v-model="form.area"><option value="">Choose area</option><option v-for="item in areas" :key="item" :value="item">{{ item }}</option></select><small v-if="form.errors.area" class="form-error">{{ form.errors.area }}</small></label>

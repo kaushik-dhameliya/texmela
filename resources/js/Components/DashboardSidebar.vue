@@ -46,19 +46,14 @@ const logout = () => router.post('/logout')
     <aside class="dashboard-side">
         <SeoHead :title="seoTitle" noindex />
         <Link href="/" class="brand dashboard-brand">
-            <img :src="'/image/logo.png'" alt="TexMela" class="stichhead-logo-image dashboard-logo-image" />
+            <img :src="'/image/logo-white.png'" alt="TexMela" class="stichhead-logo-image dashboard-logo-image" />
         </Link>
 
         <div class="side-label">{{ role === 'vendor' ? 'YOUR STUDIO' : 'YOUR ACCOUNT' }}</div>
 
         <nav class="dashboard-nav" :aria-label="role === 'vendor' ? 'Vendor navigation' : 'Buyer navigation'">
-            <Link
-                v-for="item in menus"
-                :key="item.key"
-                :href="item.href"
-                class="side-link"
-                :class="{ active: current === item.key }"
-            >
+            <Link v-for="item in menus" :key="item.key" :href="item.href" class="side-link"
+                :class="{ active: current === item.key }">
                 <component :is="item.icon" :size="17" :stroke-width="1.8" />
                 <span class="dashboard-nav-label">{{ item.label }}</span>
             </Link>

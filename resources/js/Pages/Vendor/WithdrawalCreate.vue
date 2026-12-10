@@ -3,7 +3,7 @@ import DashboardSidebar from '../../Components/DashboardSidebar.vue';
 import { useForm } from '@inertiajs/vue3';
 import { ArrowLeft, Landmark, ShieldCheck, Wallet } from 'lucide-vue-next';
 
-const props = defineProps({ wallet: Object, profile: Object, approvedBankDetails: Object });
+const props = defineProps({ wallet: Object, profile: Object, approvedBankDetails: Object, minimumWithdrawalBalance: Number });
 const form = useForm({ amount: '' });
 const submit = () => form.post('/vendor/withdrawals');
 </script>
@@ -44,11 +44,12 @@ const submit = () => form.post('/vendor/withdrawals');
                 <div class="stat-card">
                     <span>Available balance</span>
                     <b>₹{{ Number(wallet?.balance || 0).toLocaleString() }}</b>
-                    <small><Wallet :size="13" /> Minimum withdrawal ₹100</small>
+                    <small><Wallet :size="13" /> Withdrawal available after ₹{{ Number(minimumWithdrawalBalance || 0).toLocaleString() }} wallet balance</small>
                 </div>
+                <div v-if="Number(wallet?.balance || 0) < Number(minimumWithdrawalBalance || 0)" class="form-error">You can request a withdrawal after your wallet reaches ₹{{ Number(minimumWithdrawalBalance || 0).toLocaleString() }}.</div>
                 <form @submit.prevent="submit">
                     <label>Amount (INR)<input v-model="form.amount" type="number" min="100" :max="wallet?.balance || 0" placeholder="1000" /></label>
-                    <button class="button" :disabled="form.processing || !approvedBankDetails">
+                    <button class="button" :disabled="form.processing || !approvedBankDetails || Number(wallet?.balance || 0) < Number(minimumWithdrawalBalance || 0)">
                         Submit request <ArrowLeft :size="16" style="transform:rotate(180deg)" />
                     </button>
                     <div v-if="form.errors.amount" class="form-error">{{ form.errors.amount }}</div>

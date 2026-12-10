@@ -2,8 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\VendorProfiles\VendorProfileResource;
 use App\Mail\DesignReviewMail;
 use App\Mail\KycReviewMail;
+use App\Mail\NewDesignSubmissionMail;
+use App\Mail\NewVendorRegistrationMail;
 use App\Mail\VendorReviewMail;
 use App\Models\Category;
 use App\Models\Design;
@@ -69,6 +72,107 @@ class MarketplaceFlowTest extends TestCase
         $buyer = User::factory()->create();
         $buyer->assignRole('buyer');
         $this->actingAs($buyer)->get('/vendor/profile/edit')->assertForbidden();
+    }
+
+    public function test_new_vendor_registration_notifies_the_configured_admin(): void
+    {
+        Mail::fake();
+        config(['mail.admin_address' => 'admin@example.test']);
+        $vendor = User::factory()->create(['email' => 'new-vendor@example.test']);
+        $vendor->assignRole('vendor');
+
+        $profile = VendorProfile::create([
+            'user_id' => $vendor->id,
+            'store_name' => 'New Vendor Studio',
+            'slug' => 'new-vendor-studio',
+            'status' => 'pending',
+            'kyc_status' => 'pending',
+        ]);
+
+        Mail::assertSent(NewVendorRegistrationMail::class, fn (NewVendorRegistrationMail $mail): bool => $mail->profile->is($profile) && $mail->hasTo('admin@example.test'));
+    }
+
+    public function test_new_design_submission_notifies_the_configured_admin(): void
+    {
+        Mail::fake();
+        Storage::fake('public');
+        Storage::fake('private');
+        config(['mail.admin_address' => 'admin@example.test']);
+        $vendor = User::factory()->create();
+        $vendor->assignRole('vendor');
+        $category = Category::create(['name' => 'Submission Test', 'slug' => 'submission-test', 'is_active' => true]);
+
+        $response = $this->actingAs($vendor)->post('/vendor/designs', [
+            'title' => 'New Submission',
+            'details' => '',
+            'price' => 50,
+            'category_id' => $category->id,
+            'area' => '200mm',
+            'needle_count' => 3,
+            'supported_formats' => ['DST'],
+            'cover_image' => UploadedFile::fake()->image('cover.jpg'),
+            'archive_file' => UploadedFile::fake()->create('submission.zip', 10, 'application/zip'),
+        ]);
+
+        $response->assertRedirect('/dashboard');
+        $design = Design::where('title', 'New Submission')->firstOrFail();
+        $this->assertMatchesRegularExpression('/^TXM-\\d{8}-[A-Z0-9]{6}$/', (string) $design->design_code);
+        Mail::assertSent(NewDesignSubmissionMail::class, fn (NewDesignSubmissionMail $mail): bool => $mail->design->is($design) && $mail->hasTo('admin@example.test'));
+    }
+
+    public function test_vendor_can_submit_duplicate_design_titles_with_unique_codes(): void
+    {
+        Mail::fake();
+        Storage::fake('public');
+        Storage::fake('private');
+        $vendor = User::factory()->create();
+        $vendor->assignRole('vendor');
+        $category = Category::create(['name' => 'Duplicate Test', 'slug' => 'duplicate-test', 'is_active' => true]);
+        $payload = [
+            'title' => 'Same Design Name',
+            'details' => 'A design with a unique title.',
+            'price' => 50,
+            'category_id' => $category->id,
+            'area' => '200mm',
+            'needle_count' => 3,
+            'supported_formats' => ['DST'],
+            'cover_image' => UploadedFile::fake()->image('cover.jpg'),
+            'archive_file' => UploadedFile::fake()->create('submission.zip', 10, 'application/zip'),
+        ];
+
+        $this->actingAs($vendor)->post('/vendor/designs', $payload)->assertRedirect('/dashboard');
+        $response = $this->actingAs($vendor)->post('/vendor/designs', $payload);
+
+        $response->assertRedirect('/dashboard');
+        $designs = Design::where('title', 'Same Design Name')->latest('id')->get();
+        $this->assertCount(2, $designs);
+        $this->assertNotSame($designs[0]->design_code, $designs[1]->design_code);
+    }
+
+    public function test_vendor_navigation_badge_counts_profiles_waiting_for_approval(): void
+    {
+        Mail::fake();
+        $pendingVendor = User::factory()->create();
+        $pendingVendor->assignRole('vendor');
+        VendorProfile::create([
+            'user_id' => $pendingVendor->id,
+            'store_name' => 'Pending Vendor Studio',
+            'slug' => 'pending-vendor-studio',
+            'status' => 'pending',
+            'kyc_status' => 'pending',
+        ]);
+
+        $approvedVendor = User::factory()->create();
+        $approvedVendor->assignRole('vendor');
+        VendorProfile::create([
+            'user_id' => $approvedVendor->id,
+            'store_name' => 'Approved Vendor Studio',
+            'slug' => 'approved-vendor-studio',
+            'status' => 'approved',
+            'kyc_status' => 'approved',
+        ]);
+
+        $this->assertSame('1', VendorProfileResource::getNavigationBadge());
     }
 
     public function test_only_a_paid_buyer_can_download_private_design_files(): void

@@ -17,7 +17,6 @@ class DesignForm
             Select::make('vendor_id')->relationship('vendor', 'name')->searchable()->preload()->required(),
             Select::make('category_id')->relationship('category', 'name')->searchable()->preload()->required(),
             TextInput::make('title')->label('Design name')->required(),
-            TextInput::make('design_code')->label('Design code')->unique(ignoreRecord: true),
             Select::make('area')->options(array_combine(['100mm', '125mm', '150mm', '175mm', '200mm', '250mm', '300mm', '330mm', '400mm', '500mm', '600mm'], ['100mm', '125mm', '150mm', '175mm', '200mm', '250mm', '300mm', '330mm', '400mm', '500mm', '600mm']))->required(),
             Select::make('needle_count')->label('Needle / colour count')->options(array_combine(range(1, 12), range(1, 12)))->required(),
             Select::make('supported_formats')->label('Design formats')->multiple()->options(array_combine(['EMB', 'DST', 'JEF', 'PES', 'DHP', 'VIP', 'PEC', 'VP3', 'XXX', 'HUS', 'SEW'], ['EMB', 'DST', 'JEF', 'PES', 'DHP', 'VIP', 'PEC', 'VP3', 'XXX', 'HUS', 'SEW']))->required(),

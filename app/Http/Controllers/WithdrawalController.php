@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\MarketplaceSettings;
 use App\Services\WalletService;
 use Filament\Notifications\Notification;
 use Illuminate\Http\Request;
@@ -28,7 +29,7 @@ class WithdrawalController
         ]);
     }
 
-    public function create(Request $request)
+    public function create(Request $request, MarketplaceSettings $settings)
     {
         $user = $request->user();
         abort_unless($user->hasRole('vendor'), 403);
@@ -39,10 +40,11 @@ class WithdrawalController
             'approvedBankDetails' => $user->vendorProfile?->kyc_status === 'approved'
                 ? $user->vendorProfile->only(['bank_account_name', 'bank_account_number', 'bank_ifsc', 'bank_name'])
                 : null,
+            'minimumWithdrawalBalance' => $settings->minimumWithdrawalBalance(),
         ]);
     }
 
-    public function store(Request $request, WalletService $wallets)
+    public function store(Request $request, WalletService $wallets, MarketplaceSettings $settings)
     {
         $user = $request->user();
         abort_unless($user->hasRole('vendor'), 403);
@@ -61,6 +63,12 @@ class WithdrawalController
         }
         $amount = (float) $data['amount'];
         $balance = (float) ($user->wallet?->balance ?? 0);
+        $minimumWithdrawalBalance = $settings->minimumWithdrawalBalance();
+        if ($balance < $minimumWithdrawalBalance) {
+            throw ValidationException::withMessages([
+                'message' => 'Withdrawal is available after your wallet reaches ₹'.number_format($minimumWithdrawalBalance, 2).'.',
+            ]);
+        }
         if ($amount > $balance) {
             throw ValidationException::withMessages(['amount' => 'Withdrawal amount cannot exceed your available wallet balance.']);
         }

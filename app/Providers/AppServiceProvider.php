@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Mail\DesignFileReviewMail;
 use App\Mail\DesignReviewMail;
 use App\Mail\KycReviewMail;
+use App\Mail\NewVendorRegistrationMail;
 use App\Mail\VendorReviewMail;
 use App\Mail\WithdrawalStatusMail;
 use App\Models\Design;
@@ -26,12 +27,15 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->applyPlatformMailSettings();
         Design::updated(function (Design $design) {
-            if ($design->status === 'approved' && ! $design->approved_at) {
+            $statusChanged = $design->wasChanged('status');
+            $decision = $design->status;
+
+            if ($decision === 'approved' && ! $design->approved_at) {
                 $design->forceFill(['approved_at' => now()])->saveQuietly();
-            } if ($design->wasChanged('status') && in_array($design->status, ['approved', 'rejected'], true)) {
+            } if ($statusChanged && in_array($decision, ['approved', 'rejected'], true)) {
                 $design->loadMissing('vendor');
                 if ($design->vendor?->email) {
-                    Mail::to($design->vendor->email)->send(new DesignReviewMail($design, $design->status));
+                    Mail::to($design->vendor->email)->send(new DesignReviewMail($design, $decision));
                 }
             }
         });
@@ -73,14 +77,25 @@ class AppServiceProvider extends ServiceProvider
                 Mail::to($withdrawal->vendor->email)->send(new WithdrawalStatusMail($withdrawal, $withdrawal->status));
             }
         });
+        VendorProfile::created(function (VendorProfile $profile) {
+            $profile->loadMissing('user');
+            $adminAddress = config('mail.admin_address');
+
+            if ($adminAddress && $profile->user) {
+                Mail::to($adminAddress)->send(new NewVendorRegistrationMail($profile));
+            }
+        });
         VendorProfile::updated(function (VendorProfile $profile) {
-            if ($profile->status === 'approved' && ! $profile->approved_at) {
+            $statusChanged = $profile->wasChanged('status');
+            $decision = $profile->status;
+
+            if ($decision === 'approved' && ! $profile->approved_at) {
                 $profile->forceFill(['approved_at' => now()])->saveQuietly();
-            } if (! $profile->wasChanged('status') || ! in_array($profile->status, ['approved', 'rejected'], true)) {
+            } if (! $statusChanged || ! in_array($decision, ['approved', 'rejected'], true)) {
                 return;
             } $profile->loadMissing('user');
             if ($profile->user?->email) {
-                Mail::to($profile->user->email)->send(new VendorReviewMail($profile, $profile->status));
+                Mail::to($profile->user->email)->send(new VendorReviewMail($profile, $decision));
             }
         });
     }

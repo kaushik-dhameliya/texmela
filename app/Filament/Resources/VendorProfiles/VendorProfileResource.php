@@ -41,7 +41,7 @@ class VendorProfileResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        $count = VendorProfile::whereNotNull('unlock_requested_at')->count();
+        $count = VendorProfile::where('status', 'pending')->count();
 
         return $count > 0 ? (string) $count : null;
     }

@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\NewDesignSubmissionMail;
 use App\Models\Category;
 use App\Models\Design;
 use App\Models\User;
 use Filament\Notifications\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -52,13 +54,12 @@ class VendorDesignController
         $design = $user->designs()->create([
             'category_id' => $data['category_id'],
             'title' => $data['title'],
-            'design_code' => $data['design_code'],
             'slug' => Str::slug($data['title']).'-'.Str::lower(Str::random(5)),
             'area' => $data['area'],
             'needle_count' => $data['needle_count'],
             'supported_formats' => $data['supported_formats'],
-            'description' => $data['details'],
-            'details' => $data['details'],
+            'description' => $data['details'] ?? null,
+            'details' => $data['details'] ?? null,
             'price' => $data['price'],
             'cover_image' => $cover,
             'gallery_images' => $this->storeGalleryImages($request),
@@ -81,7 +82,6 @@ class VendorDesignController
             $updates = [
                 'category_id' => $data['category_id'],
                 'title' => $data['title'],
-                'design_code' => $data['design_code'] ?? $design->design_code,
                 'area' => $data['area'] ?? $design->area,
                 'needle_count' => $data['needle_count'] ?? $design->needle_count,
                 'supported_formats' => $data['supported_formats'] ?? $design->supported_formats,
@@ -108,7 +108,7 @@ class VendorDesignController
         });
 
         if ($fileChanged) {
-            $this->notifyAdmins($design->fresh());
+            $this->notifyAdmins($design->fresh(), true);
         }
 
         return redirect('/dashboard')->with(
@@ -119,29 +119,30 @@ class VendorDesignController
         );
     }
 
-    private function notifyAdmins(Design $design): void
+    private function notifyAdmins(Design $design, bool $resubmission = false): void
     {
+        $design->loadMissing(['vendor', 'category']);
         $admins = User::all()->filter(fn (User $user): bool => $user->can('review designs'));
 
-        if ($admins->isEmpty()) {
-            return;
+        if ($admins->isNotEmpty()) {
+            Notification::make()
+                ->title('New design awaiting review')
+                ->body($design->title.' ('.$design->design_code.') was submitted by '.$design->vendor?->name.'.')
+                ->warning()
+                ->sendToDatabase($admins);
         }
 
-        Notification::make()
-            ->title('New design awaiting review')
-            ->body($design->title.' ('.$design->design_code.') was submitted by '.$design->vendor?->name.'.')
-            ->warning()
-            ->sendToDatabase($admins);
+        $adminAddress = config('mail.admin_address');
+        if ($adminAddress) {
+            Mail::to($adminAddress)->send(new NewDesignSubmissionMail($design, $resubmission));
+        }
     }
 
     private function rules(bool $creating, ?Design $design = null): array
     {
-        $code = ['string', 'max:80', Rule::unique('designs', 'design_code')->ignore($design?->id)];
-
         return [
             'title' => ['required', 'string', 'max:180'],
-            'design_code' => $creating ? array_merge(['required'], $code) : array_merge(['sometimes', 'nullable'], $code),
-            'details' => $creating ? ['required', 'string', 'max:20000'] : ['sometimes', 'nullable', 'string', 'max:20000'],
+            'details' => ['sometimes', 'nullable', 'string', 'max:20000'],
             'description' => ['sometimes', 'nullable', 'string', 'max:20000'],
             'price' => ['required', 'numeric', 'min:0'],
             'category_id' => ['required', Rule::exists('categories', 'id')->where(fn ($query) => $query->where('is_active', true))],

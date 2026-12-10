@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Design extends Model
 {
@@ -12,6 +13,12 @@ class Design extends Model
 
     protected static function booted(): void
     {
+        static::creating(function (Design $design): void {
+            if (blank($design->design_code)) {
+                $design->design_code = self::generateDesignCode();
+            }
+        });
+
         static::updated(function (Design $design): void {
             if ($design->wasChanged('status') && $design->status === 'approved') {
                 $design->fileHistory()
@@ -20,6 +27,15 @@ class Design extends Model
                     ->update(['review_status' => 'approved', 'review_note' => null]);
             }
         });
+    }
+
+    private static function generateDesignCode(): string
+    {
+        do {
+            $code = 'TXM-'.now()->format('Ymd').'-'.Str::upper(Str::random(6));
+        } while (self::where('design_code', $code)->exists());
+
+        return $code;
     }
 
     public function vendor()
