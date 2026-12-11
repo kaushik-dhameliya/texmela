@@ -92,10 +92,12 @@ const submitContact = () => {
                 <article v-for="section in page.sections" :key="section.title" class="info-card">
                     <h2>{{ section.title }}</h2>
                     <template v-if="section.title !== 'Email'">
+                        <p v-for="paragraph in section.paragraphs" :key="paragraph">{{ paragraph }}</p>
                         <p v-if="section.body">{{ section.body }}</p>
                         <ul v-if="section.items" class="info-list">
                             <li v-for="item in section.items" :key="item">{{ item }}</li>
                         </ul>
+                        <p v-if="section.after">{{ section.after }}</p>
                     </template>
                     <a v-else href="mailto:support@texmela.com" class="contact-email">
                         <Mail :size="16" /> {{ section.body }}

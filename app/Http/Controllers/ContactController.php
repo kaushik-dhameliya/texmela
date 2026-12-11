@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\ContactMessageMail;
 use App\Models\ContactMessage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 class ContactController extends Controller
 {
@@ -17,7 +19,12 @@ class ContactController extends Controller
             'message' => ['nullable', 'string', 'max:5000'],
         ]);
 
-        ContactMessage::create($data);
+        $contactMessage = ContactMessage::create($data);
+        $adminAddress = config('mail.admin_address');
+
+        if (is_string($adminAddress) && $adminAddress !== '') {
+            Mail::to($adminAddress)->send(new ContactMessageMail($contactMessage));
+        }
 
         return back()->with('success', 'Thanks for reaching out. Our team will get back to you soon.');
     }

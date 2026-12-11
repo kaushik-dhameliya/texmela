@@ -77,4 +77,4 @@ Route::middleware('auth')->group(function () {
     Route::get('/vendor/withdrawals/create', [WithdrawalController::class, 'create'])->middleware('role:vendor');
     Route::post('/vendor/withdrawals', [WithdrawalController::class, 'store'])->middleware('role:vendor');
 });
-Route::get('/{page}', ContentPageController::class)->whereIn('page', ['terms', 'privacy', 'licensing', 'refund-policy', 'contact'])->name('content.page');
+Route::get('/{page}', ContentPageController::class)->whereIn('page', ['terms', 'privacy', 'licensing', 'refund-policy', 'seller-guidelines', 'buyer-guidelines', 'contact'])->name('content.page');

@@ -15,7 +15,7 @@ class SitemapController extends Controller
             ['loc' => url('/')],
             ['loc' => route('designs.index')],
             ['loc' => route('faq.index')],
-            ...collect(['terms', 'privacy', 'licensing', 'refund-policy', 'contact'])
+            ...collect(['terms', 'privacy', 'licensing', 'refund-policy', 'seller-guidelines', 'buyer-guidelines', 'contact'])
                 ->map(fn (string $page): array => ['loc' => route('content.page', ['page' => $page])])
                 ->all(),
         ];
