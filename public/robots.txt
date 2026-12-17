@@ -19,4 +19,4 @@ Disallow: /forgot-password
 Disallow: /reset-password
 Disallow: /razorpay/
 
-Sitemap: /sitemap.xml
+Sitemap: https://texmela.com/sitemap.xml
